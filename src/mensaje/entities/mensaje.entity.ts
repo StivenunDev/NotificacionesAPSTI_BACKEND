@@ -1,0 +1,71 @@
+import { AdjuntoMensaje } from 'src/adjunto_mensaje/entities/adjunto_mensaje.entity';
+import { DespachoMensaje } from 'src/despacho_mensaje/entities/despacho_mensaje.entity';
+import { DestinoMensaje } from 'src/destino_mensaje/entities/destino_mensaje.entity';
+import { LogEntrega } from 'src/log_entrega/entities/log_entrega.entity';
+import { PlantillaMensaje } from 'src/plantilla_mensaje/entities/plantilla_mensaje.entity';
+import {
+    Entity,
+    PrimaryGeneratedColumn,
+    Column,
+    CreateDateColumn,
+    ManyToOne,
+    JoinColumn,
+    OneToMany,
+    Index,
+} from 'typeorm';
+
+
+@Entity('mensajes')
+export class Mensaje {
+    @PrimaryGeneratedColumn({ name: 'id_mensajes' })
+    id: number;
+
+    @Column({ name: 'plantilla_id', nullable: true })
+    plantillaId: number;
+
+    @Column({ length: 255 })
+    titulo: string;
+
+    @Column({ type: 'text' })
+    cuerpo: string;
+
+    @Column({ name: 'canales_preferidos', type: 'json', nullable: true })
+    canalesPreferidos: object;
+
+    @Column({ type: 'boolean', default: false })
+    publico: boolean;
+
+    @Column({ name: 'creado_por', length: 150, nullable: true })
+    creadoPor: string;
+
+    @CreateDateColumn({ name: 'creado_en', type: 'datetime' })
+    creadoEn: Date;
+
+    @Index() // Indexar el estado es bueno para buscar mensajes "publicados"
+    @Column({
+        type: 'enum',
+        enum: ['borrador', 'publicado', 'archivado'],
+        default: 'borrador',
+    })
+    estado: string;
+
+    // --- Relaciones ---
+
+    @ManyToOne(() => PlantillaMensaje, (plantilla) => plantilla.mensajes, {
+        nullable: true,
+    })
+    @JoinColumn({ name: 'plantilla_id' })
+    plantilla: PlantillaMensaje;
+
+    @OneToMany(() => AdjuntoMensaje, (adjunto) => adjunto.mensaje)
+    adjuntos: AdjuntoMensaje[];
+
+    @OneToMany(() => DespachoMensaje, (despacho) => despacho.mensaje)
+    despachos: DespachoMensaje[];
+
+    @OneToMany(() => DestinoMensaje, (destino) => destino.mensaje)
+    destinos: DestinoMensaje[];
+
+    @OneToMany(() => LogEntrega, (log) => log.mensaje)
+    logsEntrega: LogEntrega[];
+}
