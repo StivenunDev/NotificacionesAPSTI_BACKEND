@@ -5,5 +5,6 @@ import { DispositivoController } from './dispositivo.controller';
 @Module({
   controllers: [DispositivoController],
   providers: [DispositivoService],
+  exports : [DispositivoService],
 })
 export class DispositivoModule {}

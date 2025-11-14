@@ -5,5 +5,6 @@ import { CicloController } from './ciclo.controller';
 @Module({
   controllers: [CicloController],
   providers: [CicloService],
+  exports: [ CicloService],
 })
 export class CicloModule {}

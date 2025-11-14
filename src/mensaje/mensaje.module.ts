@@ -5,5 +5,6 @@ import { MensajeController } from './mensaje.controller';
 @Module({
   controllers: [MensajeController],
   providers: [MensajeService],
+  exports: [MensajeService],
 })
 export class MensajeModule {}

@@ -28,6 +28,7 @@ export class AdjuntoMensaje {
     @Column({ name: 'content_type', length: 100, nullable: true })
     contentType: string;
 
+    
     @Column({ name: 'tamano_bytes', type: 'bigint', nullable: true })
     tamanoBytes: string; // Se usa 'string' para big_int por seguridad
 

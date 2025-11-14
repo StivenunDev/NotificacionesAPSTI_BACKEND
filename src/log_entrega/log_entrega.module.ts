@@ -5,5 +5,6 @@ import { LogEntregaController } from './log_entrega.controller';
 @Module({
   controllers: [LogEntregaController],
   providers: [LogEntregaService],
+  exports : [LogEntregaService],
 })
 export class LogEntregaModule {}

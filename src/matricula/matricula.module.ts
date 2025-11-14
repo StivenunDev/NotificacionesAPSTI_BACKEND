@@ -5,5 +5,6 @@ import { MatriculaController } from './matricula.controller';
 @Module({
   controllers: [MatriculaController],
   providers: [MatriculaService],
+  exports: [MatriculaService],
 })
 export class MatriculaModule {}

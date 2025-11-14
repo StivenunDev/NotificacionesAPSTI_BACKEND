@@ -5,5 +5,6 @@ import { PlantillaMensajeController } from './plantilla_mensaje.controller';
 @Module({
   controllers: [PlantillaMensajeController],
   providers: [PlantillaMensajeService],
+  exports: [PlantillaMensajeService],
 })
 export class PlantillaMensajeModule {}
