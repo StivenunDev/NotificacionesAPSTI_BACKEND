@@ -1,26 +1,69 @@
-import { Injectable } from '@nestjs/common';
+import { Injectable, NotFoundException } from '@nestjs/common';
 import { CreateLogEntregaDto } from './dto/create-log_entrega.dto';
 import { UpdateLogEntregaDto } from './dto/update-log_entrega.dto';
+import { InjectRepository } from '@nestjs/typeorm';
+import { LogEntrega } from './entities/log_entrega.entity';
+import { Repository } from 'typeorm';
 
 @Injectable()
 export class LogEntregaService {
-  create(createLogEntregaDto: CreateLogEntregaDto) {
-    return 'This action adds a new logEntrega';
+  constructor(
+    @InjectRepository(LogEntrega)
+    private readonly logRepository: Repository<LogEntrega>,
+  ) {}
+
+  /**
+   * Método para uso INTERNO (ej: por el Worker de envío).
+   * Crea un nuevo registro de log, usualmente como 'pendiente'.
+   */
+  async create(createDto: CreateLogEntregaDto): Promise<LogEntrega> {
+    const log = this.logRepository.create({
+      ...createDto,
+      estudianteId: createDto.estudianteId ?? null,
+      dispositivoId: createDto.dispositivoId ?? null,
+      fechaIntento: createDto.fechaIntento ?? new Date(),
+      detalleError: createDto.detalleError ?? null,
+      proveedorResponse: createDto.proveedorResponse ?? null,
+    });
+    return this.logRepository.save(log);
   }
 
-  findAll() {
-    return `This action returns all logEntrega`;
+  /**
+   * Método para uso INTERNO (ej: por el Worker de envío).
+   * Actualiza un log después de un intento de envío.
+   */
+  async update(
+    id: string, // El ID es bigint (string)
+    updateDto: UpdateLogEntregaDto,
+  ): Promise<LogEntrega> {
+    const log = await this.logRepository.preload({
+      id,
+      ...updateDto,
+    });
+
+    if (!log) {
+      throw new NotFoundException(`Log con ID ${id} no encontrado`);
+    }
+    return this.logRepository.save(log);
   }
 
-  findOne(id: number) {
-    return `This action returns a #${id} logEntrega`;
+  // --- Métodos de 'solo lectura' para Administración ---
+
+  findAll(): Promise<LogEntrega[]> {
+    return this.logRepository.find({
+      relations: ['estudiante', 'dispositivo', 'mensaje'],
+    });
   }
 
-  update(id: number, updateLogEntregaDto: UpdateLogEntregaDto) {
-    return `This action updates a #${id} logEntrega`;
-  }
+  async findOne(id: string): Promise<LogEntrega> { // ID es bigint (string)
+    const log = await this.logRepository.findOne({
+      where: { id },
+      relations: ['estudiante', 'dispositivo', 'mensaje'],
+    });
 
-  remove(id: number) {
-    return `This action removes a #${id} logEntrega`;
+    if (!log) {
+      throw new NotFoundException(`Log con ID ${id} no encontrado`);
+    }
+    return log;
   }
 }

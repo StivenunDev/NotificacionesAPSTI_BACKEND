@@ -1,26 +1,53 @@
-import { Injectable } from '@nestjs/common';
+import { Injectable, NotFoundException } from '@nestjs/common';
 import { CreateCarreraDto } from './dto/create-carrera.dto';
 import { UpdateCarreraDto } from './dto/update-carrera.dto';
+import { InjectRepository } from '@nestjs/typeorm';
+import { Carrera } from './entities/carrera.entity';
+import { Repository } from 'typeorm';
 
 @Injectable()
 export class CarreraService {
-  create(createCarreraDto: CreateCarreraDto) {
-    return 'This action adds a new carrera';
+  constructor(
+    @InjectRepository(Carrera)
+    private readonly carreraRepository: Repository<Carrera>,
+  ) {}
+
+  async create(createCarreraDto: CreateCarreraDto): Promise<Carrera> {
+    const carrera = this.carreraRepository.create(createCarreraDto);
+    return this.carreraRepository.save(carrera);
   }
 
-  findAll() {
-    return `This action returns all carrera`;
+  findAll(): Promise<Carrera[]> {
+    return this.carreraRepository.find();
   }
 
-  findOne(id: number) {
-    return `This action returns a #${id} carrera`;
+  async findOne(id: number): Promise<Carrera> {
+    const carrera = await this.carreraRepository.findOneBy({ id });
+    if (!carrera) {
+      throw new NotFoundException(`Carrera con ID ${id} no encontrada`);
+    }
+    return carrera;
   }
 
-  update(id: number, updateCarreraDto: UpdateCarreraDto) {
-    return `This action updates a #${id} carrera`;
+  async update(
+    id: number,
+    updateCarreraDto: UpdateCarreraDto,
+  ): Promise<Carrera> {
+    const carrera = await this.carreraRepository.preload({
+      id,
+      ...updateCarreraDto,
+    });
+
+    if (!carrera) {
+      throw new NotFoundException(`Carrera con ID ${id} no encontrada`);
+    }
+
+    return this.carreraRepository.save(carrera);
   }
 
-  remove(id: number) {
-    return `This action removes a #${id} carrera`;
+  async remove(id: number) {
+    const carrera = await this.findOne(id);
+    await this.carreraRepository.remove(carrera);
+    return { message: `Carrera con ID ${id} eliminada` };
   }
 }

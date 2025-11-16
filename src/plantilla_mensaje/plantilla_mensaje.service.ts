@@ -1,26 +1,55 @@
-import { Injectable } from '@nestjs/common';
+import { Injectable, NotFoundException } from '@nestjs/common';
 import { CreatePlantillaMensajeDto } from './dto/create-plantilla_mensaje.dto';
 import { UpdatePlantillaMensajeDto } from './dto/update-plantilla_mensaje.dto';
+import { InjectRepository } from '@nestjs/typeorm';
+import { PlantillaMensaje } from './entities/plantilla_mensaje.entity';
+import { Repository } from 'typeorm';
 
 @Injectable()
 export class PlantillaMensajeService {
-  create(createPlantillaMensajeDto: CreatePlantillaMensajeDto) {
-    return 'This action adds a new plantillaMensaje';
+  constructor(
+    @InjectRepository(PlantillaMensaje)
+    private readonly plantillaRepository: Repository<PlantillaMensaje>,
+  ) {}
+
+  async create(
+    createDto: CreatePlantillaMensajeDto,
+  ): Promise<PlantillaMensaje> {
+    const plantilla = this.plantillaRepository.create(createDto);
+    return this.plantillaRepository.save(plantilla);
   }
 
-  findAll() {
-    return `This action returns all plantillaMensaje`;
+  findAll(): Promise<PlantillaMensaje[]> {
+    return this.plantillaRepository.find();
   }
 
-  findOne(id: number) {
-    return `This action returns a #${id} plantillaMensaje`;
+  async findOne(id: number): Promise<PlantillaMensaje> {
+    const plantilla = await this.plantillaRepository.findOneBy({ id });
+    if (!plantilla) {
+      throw new NotFoundException(`Plantilla con ID ${id} no encontrada`);
+    }
+    return plantilla;
   }
 
-  update(id: number, updatePlantillaMensajeDto: UpdatePlantillaMensajeDto) {
-    return `This action updates a #${id} plantillaMensaje`;
+  async update(
+    id: number,
+    updateDto: UpdatePlantillaMensajeDto,
+  ): Promise<PlantillaMensaje> {
+    const plantilla = await this.plantillaRepository.preload({
+      id,
+      ...updateDto,
+    });
+
+    if (!plantilla) {
+      throw new NotFoundException(`Plantilla con ID ${id} no encontrada`);
+    }
+
+    return this.plantillaRepository.save(plantilla);
   }
 
-  remove(id: number) {
-    return `This action removes a #${id} plantillaMensaje`;
+  async remove(id: number) {
+    const plantilla = await this.findOne(id);
+    await this.plantillaRepository.remove(plantilla);
+    return { message: `Plantilla con ID ${id} eliminada` };
   }
 }

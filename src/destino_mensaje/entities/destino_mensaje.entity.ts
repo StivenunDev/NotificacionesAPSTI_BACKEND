@@ -21,10 +21,10 @@ export class DestinoMensaje {
     mensajeId: number;
 
     @Column({ name: 'carrera_id', nullable: true })
-    carreraId: number;
+    carreraId: number|null;
 
     @Column({ name: 'ciclo_id', nullable: true })
-    cicloId: number;
+    cicloId: number|null;
 
     // --- Relaciones ---
 

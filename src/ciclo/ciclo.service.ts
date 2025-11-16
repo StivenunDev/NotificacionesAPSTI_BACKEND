@@ -1,26 +1,53 @@
-import { Injectable } from '@nestjs/common';
+import { Injectable, NotFoundException } from '@nestjs/common';
 import { CreateCicloDto } from './dto/create-ciclo.dto';
 import { UpdateCicloDto } from './dto/update-ciclo.dto';
+import { InjectRepository } from '@nestjs/typeorm';
+import { Ciclo } from './entities/ciclo.entity';
+import { Repository } from 'typeorm';
 
 @Injectable()
 export class CicloService {
-  create(createCicloDto: CreateCicloDto) {
-    return 'This action adds a new ciclo';
+  constructor(
+    @InjectRepository(Ciclo)
+    private readonly cicloRepository: Repository<Ciclo>,
+  ) {}
+
+  async create(createCicloDto: CreateCicloDto): Promise<Ciclo> {
+    const ciclo = this.cicloRepository.create(createCicloDto);
+    return this.cicloRepository.save(ciclo);
   }
 
-  findAll() {
-    return `This action returns all ciclo`;
+  findAll(): Promise<Ciclo[]> {
+    return this.cicloRepository.find();
   }
 
-  findOne(id: number) {
-    return `This action returns a #${id} ciclo`;
+  async findOne(id: number): Promise<Ciclo> {
+    const ciclo = await this.cicloRepository.findOneBy({ id });
+    if (!ciclo) {
+      throw new NotFoundException(`Ciclo con ID ${id} no encontrado`);
+    }
+    return ciclo;
   }
 
-  update(id: number, updateCicloDto: UpdateCicloDto) {
-    return `This action updates a #${id} ciclo`;
+  async update(
+    id: number,
+    updateCicloDto: UpdateCicloDto,
+  ): Promise<Ciclo> {
+    const ciclo = await this.cicloRepository.preload({
+      id,
+      ...updateCicloDto,
+    });
+
+    if (!ciclo) {
+      throw new NotFoundException(`Ciclo con ID ${id} no encontrado`);
+    }
+
+    return this.cicloRepository.save(ciclo);
   }
 
-  remove(id: number) {
-    return `This action removes a #${id} ciclo`;
+  async remove(id: number) {
+    const ciclo = await this.findOne(id);
+    await this.cicloRepository.remove(ciclo);
+    return { message: `Ciclo con ID ${id} eliminado` };
   }
 }

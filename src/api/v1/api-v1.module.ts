@@ -11,10 +11,8 @@ import { AdjuntoMensajeModule } from 'src/adjunto_mensaje/adjunto_mensaje.module
 import { DestinoMensajeModule } from 'src/destino_mensaje/destino_mensaje.module';
 import { DespachoMensajeModule } from 'src/despacho_mensaje/despacho_mensaje.module';
 import { LogEntregaModule } from 'src/log_entrega/log_entrega.module';
-import { DespachoService } from './despacho/despacho.service';
 import { EstudiantesService } from './estudiantes/estudiantes.service';
-import { MensajesService } from './mensajes/mensajes.service';
-import { NotificacionesServices } from './notificaciones/notificaciones.service';
+import { NotificacionesService } from './notificaciones/notificaciones.service';
 
 
 
@@ -35,10 +33,9 @@ import { NotificacionesServices } from './notificaciones/notificaciones.service'
     ],
     controllers: [],
     providers: [
-        DespachoService,
+    
         EstudiantesService,
-        MensajesService,
-        NotificacionesServices,
+        NotificacionesService,
     ],
 })
 export class ApiV1Module {}

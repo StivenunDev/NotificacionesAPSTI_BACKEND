@@ -1,26 +1,63 @@
-import { Injectable } from '@nestjs/common';
+import { Injectable, NotFoundException } from '@nestjs/common';
 import { CreateMatriculaDto } from './dto/create-matricula.dto';
 import { UpdateMatriculaDto } from './dto/update-matricula.dto';
+import { InjectRepository } from '@nestjs/typeorm';
+import { Matricula } from './entities/matricula.entity';
+import { Repository } from 'typeorm';
 
 @Injectable()
 export class MatriculaService {
-  create(createMatriculaDto: CreateMatriculaDto) {
-    return 'This action adds a new matricula';
+  constructor(
+    @InjectRepository(Matricula)
+    private readonly matriculaRepository: Repository<Matricula>,
+  ) {}
+
+  async create(createMatriculaDto: CreateMatriculaDto): Promise<Matricula> {
+    // NOTA: Un servicio orquestador (Capa 2) debería verificar
+    // que estudianteId, carreraId y cicloId existen antes de llamar a este método.
+    // Este servicio base confía en que los IDs son correctos.
+    const matricula = this.matriculaRepository.create(createMatriculaDto);
+    return this.matriculaRepository.save(matricula);
   }
 
-  findAll() {
-    return `This action returns all matricula`;
+  findAll(): Promise<Matricula[]> {
+    // Al listar, es crucial cargar las relaciones para ver la info completa
+    return this.matriculaRepository.find({
+      relations: ['estudiante', 'carrera', 'ciclo'],
+    });
   }
 
-  findOne(id: number) {
-    return `This action returns a #${id} matricula`;
+  async findOne(id: number): Promise<Matricula> {
+    const matricula = await this.matriculaRepository.findOne({
+      where: { id },
+      relations: ['estudiante', 'carrera', 'ciclo'],
+    });
+
+    if (!matricula) {
+      throw new NotFoundException(`Matrícula con ID ${id} no encontrada`);
+    }
+    return matricula;
   }
 
-  update(id: number, updateMatriculaDto: UpdateMatriculaDto) {
-    return `This action updates a #${id} matricula`;
+  async update(
+    id: number,
+    updateMatriculaDto: UpdateMatriculaDto,
+  ): Promise<Matricula> {
+    const matricula = await this.matriculaRepository.preload({
+      id,
+      ...updateMatriculaDto,
+    });
+
+    if (!matricula) {
+      throw new NotFoundException(`Matrícula con ID ${id} no encontrada`);
+    }
+
+    return this.matriculaRepository.save(matricula);
   }
 
-  remove(id: number) {
-    return `This action removes a #${id} matricula`;
+  async remove(id: number) {
+    const matricula = await this.findOne(id);
+    await this.matriculaRepository.remove(matricula);
+    return { message: `Matrícula con ID ${id} eliminada` };
   }
 }

@@ -19,8 +19,8 @@ export class Dispositivo {
     @Column({ name: 'estudiante_id' })
     estudianteId: number;
 
-    @Index({ unique: true })
-    @Column({ length: 512, unique: true })
+    @Index()
+    @Column({ type: 'text' })
     token: string;
 
     @Column({
@@ -44,7 +44,7 @@ export class Dispositivo {
     ultimoUso: Date;
 
     @Column({ type: 'json', nullable: true })
-    metadata: object;
+    metadata: object | null;
 
     // --- Relaciones ---
 

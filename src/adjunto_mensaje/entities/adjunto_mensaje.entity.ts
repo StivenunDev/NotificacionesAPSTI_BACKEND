@@ -15,8 +15,8 @@ export class AdjuntoMensaje {
     @PrimaryGeneratedColumn({ name: 'id_adjuntos_mensaje' })
     id: number;
 
-    @Index() // Es buena idea indexar la FK
-    @Column({ name: 'mensaje_id' })
+    @Index()
+    @Column({ name: 'mensaje_id', nullable: true })
     mensajeId: number;
 
     @Column({ name: 'nombre_original', length: 255 })
@@ -33,7 +33,7 @@ export class AdjuntoMensaje {
     tamanoBytes: string; // Se usa 'string' para big_int por seguridad
 
     @Column({ type: 'json', nullable: true })
-    metadata: object;
+    metadata: object|null;
 
     @CreateDateColumn({ name: 'creado_en', type: 'datetime' })
     creadoEn: Date;

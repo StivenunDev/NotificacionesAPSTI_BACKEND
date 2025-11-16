@@ -45,7 +45,7 @@ export class DespachoMensaje {
     enviarATodos: boolean;
 
     @Column({ name: 'filtros_metadata', type: 'json', nullable: true })
-    filtrosMetadata: object;
+    filtrosMetadata: object |null;
 
     // --- Relaciones ---
 
