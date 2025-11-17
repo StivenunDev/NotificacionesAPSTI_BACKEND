@@ -24,7 +24,7 @@ interface RequestWithUser extends Request {
     };
 }
 
-@Controller('estudiantes/dispositivos')
+@Controller('api/v1/estudiantes/dispositivos')
 export class DispositivoController {
     constructor(
         private readonly dispositivoService: DispositivoService,

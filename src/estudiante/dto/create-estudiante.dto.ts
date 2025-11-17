@@ -1,4 +1,4 @@
-import { IsString, IsEmail, IsOptional, IsBoolean, IsNotEmpty, MaxLength } from 'class-validator';
+import { IsString, IsEmail, IsOptional, IsBoolean, IsNotEmpty, MaxLength,MinLength } from 'class-validator';
 
 export class CreateEstudianteDto {
 
@@ -18,6 +18,11 @@ export class CreateEstudianteDto {
     @IsOptional()
     @MaxLength(150)
     correo?: string;
+    
+    @IsString()
+    @IsNotEmpty()
+    @MinLength(8, { message: 'La contraseña debe tener al menos 8 caracteres' })
+    password: string;
 
 
     @IsOptional()

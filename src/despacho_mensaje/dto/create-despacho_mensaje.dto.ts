@@ -31,10 +31,6 @@ export class CreateDespachoMensajeDto {
     programadoPara?: Date;
 
     @IsOptional()
-    @IsString()
-    creadoPor?: string;
-
-    @IsOptional()
     @IsEnum(EstadoDespacho)
     estado?: EstadoDespacho = EstadoDespacho.PROGRAMADO;
 
@@ -45,4 +41,8 @@ export class CreateDespachoMensajeDto {
     @IsOptional()
     @IsObject()
     filtrosMetadata?: object ;
+
+    @IsOptional()
+    @IsNumber()
+    adminId?: number;
 }

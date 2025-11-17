@@ -18,7 +18,7 @@ import { UpdateAdjuntoMensajeDto } from 'src/adjunto_mensaje/dto/update-adjunto_
 
 
 
-@Controller('notificaciones/adjuntos')
+@Controller('api/v1/notificaciones/adjuntos')
 export class AdjuntoMensajeController {
     constructor(
         private readonly adjuntoMensajeService: AdjuntoMensajeService,

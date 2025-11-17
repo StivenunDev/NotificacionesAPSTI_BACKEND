@@ -16,7 +16,7 @@ import { CreateCarreraDto } from 'src/carrera/dto/create-carrera.dto';
 import { UpdateCarreraDto } from 'src/carrera/dto/update-carrera.dto';
 
 
-@Controller('estudiantes/carrera')
+@Controller('api/v1/estudiantes/carrera')
 export class CarreraController {
     constructor(private readonly carreraService: CarreraService) {}
 

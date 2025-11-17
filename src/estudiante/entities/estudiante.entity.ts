@@ -9,6 +9,7 @@ import {
     OneToMany,
     Index,
 } from 'typeorm';
+import { Exclude } from 'class-transformer';
 
 @Entity('estudiantes')
 export class Estudiante {
@@ -24,6 +25,14 @@ export class Estudiante {
     @Index({ unique: true })
     @Column({ length: 150, unique: true, nullable: true })
     correo: string;
+
+    @Column({
+    type: 'varchar',
+    length: 255,
+    nullable: true, // Lo ponemos nullable para que coincida con tu SQL
+    comment: 'Contraseña hasheada (bcrypt)',})
+    @Exclude() // <-- 2. ¡MUY IMPORTANTE!
+    password: string | null;
 
     @Column({ type: 'boolean', default: true })
     activo: boolean;

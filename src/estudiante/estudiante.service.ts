@@ -8,6 +8,8 @@ import { UpdateEstudianteDto } from './dto/update-estudiante.dto';
 import { InjectRepository } from '@nestjs/typeorm';
 import { Estudiante } from './entities/estudiante.entity';
 import { Repository } from 'typeorm';
+import * as bcrypt from 'bcrypt';
+
 
 @Injectable()
 export class EstudianteService {
@@ -17,7 +19,16 @@ export class EstudianteService {
   ) {}
 
   async create(createEstudianteDto: CreateEstudianteDto): Promise<Estudiante> {
-    const estudiante = this.estudianteRepository.create(createEstudianteDto);
+
+    const salt = await bcrypt.genSalt(10);
+    const hashedPassword = await bcrypt.hash(createEstudianteDto.password, salt);
+
+    const estudiante = this.estudianteRepository.create({
+      ...createEstudianteDto,
+      password: hashedPassword, // <-- 3. Guardar la contraseña hasheada
+    });
+
+
     try {
       return await this.estudianteRepository.save(estudiante);
     } catch (error) {
@@ -51,6 +62,17 @@ export class EstudianteService {
     id: number,
     updateEstudianteDto: UpdateEstudianteDto,
   ): Promise<Estudiante> {
+
+    // Hashear la contraseña si se está actualizando
+    if (updateEstudianteDto.password) {
+      const salt = await bcrypt.genSalt(10);
+      updateEstudianteDto.password = await bcrypt.hash(
+        updateEstudianteDto.password,
+        salt,
+      );
+    }
+
+
     const estudiante = await this.estudianteRepository.preload({
       id,
       ...updateEstudianteDto,
@@ -75,4 +97,9 @@ export class EstudianteService {
     await this.estudianteRepository.remove(estudiante);
     return { message: `Estudiante con ID ${id} eliminado` };
   }
+
+
+  async findOneByEmail(correo: string): Promise<Estudiante | null> {
+      return this.estudianteRepository.findOne({ where: { correo } });
+    }
 }

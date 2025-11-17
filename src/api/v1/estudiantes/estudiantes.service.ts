@@ -1,10 +1,12 @@
 import { Injectable, NotFoundException } from '@nestjs/common';
 
-// --- DTOs de Capa 1 ---
+// --- DTOs de Capa 1 (Base) ---
 import { CreateEstudianteDto } from 'src/estudiante/dto/create-estudiante.dto';
 import { UpdateEstudianteDto } from 'src/estudiante/dto/update-estudiante.dto';
 import { CreateMatriculaDto } from 'src/matricula/dto/create-matricula.dto';
 import { CreateDispositivoDto } from 'src/dispositivo/dto/create-dispositivo.dto';
+// --- ¡IMPORTACIÓN AÑADIDA! ---
+import { DeregisterDeviceDto } from 'src/dispositivo/dto/deregister-device.dto'; 
 
 // --- Servicios de Capa 1 (Base) ---
 import { EstudianteService } from 'src/estudiante/estudiante.service';
@@ -27,8 +29,6 @@ export class EstudiantesService {
     // --- Métodos CRUD Simples (Pasan la solicitud a la Capa 1) ---
 
     create(createEstudianteDto: CreateEstudianteDto) {
-        // La lógica de 'ConflictException' por correo duplicado
-        // ya está en el servicio base.
         return this.estudianteBaseService.create(createEstudianteDto);
     }
 
@@ -37,7 +37,6 @@ export class EstudiantesService {
     }
 
     findOne(id: number) {
-        // El 'NotFoundException' ya está en el servicio base.
         return this.estudianteBaseService.findOne(id);
     }
 
@@ -53,25 +52,22 @@ export class EstudiantesService {
 
     /**
      * Inscribe a un estudiante en una carrera y ciclo.
-     * Esta es la lógica de "funcionalidad" de la que hablabas.
      */
     async createMatricula(
         estudianteId: number,
         createMatriculaDto: CreateMatriculaDto,
     ) {
-    // 1. Validar que el estudiante existe
-    // (findOne lanzará NotFoundException si no existe)
-    await this.estudianteBaseService.findOne(estudianteId);
+        // 1. Validar que el estudiante existe
+        await this.estudianteBaseService.findOne(estudianteId);
 
-    // 2. Validar que la carrera existe
-    await this.carreraBaseService.findOne(createMatriculaDto.carreraId);
+        // 2. Validar que la carrera existe
+        await this.carreraBaseService.findOne(createMatriculaDto.carreraId);
 
-    // 3. Validar que el ciclo existe
-    await this.cicloBaseService.findOne(createMatriculaDto.cicloId);
+        // 3. Validar que el ciclo existe
+        await this.cicloBaseService.findOne(createMatriculaDto.cicloId);
 
-    // 4. Crear la matrícula usando el servicio base
-    // Aseguramos que el ID del estudiante sea el del parámetro de la URL
-    return this.matriculaBaseService.create({
+        // 4. Crear la matrícula
+        return this.matriculaBaseService.create({
         ...createMatriculaDto,
         estudianteId: estudianteId,
         });
@@ -79,7 +75,6 @@ export class EstudiantesService {
 
     /**
      * Registra un dispositivo para un estudiante específico.
-     * Este método DEBE ser llamado desde un endpoint autenticado.
      */
     async registerDevice(
         estudianteId: number, // Este ID vendrá de la Autenticación
@@ -89,10 +84,19 @@ export class EstudiantesService {
         await this.estudianteBaseService.findOne(estudianteId);
 
         // 2. Llamar al servicio base de dispositivos
-        // El servicio base (Capa 1) ya tiene la lógica de "Upsert"
         return this.dispositivoBaseService.registerDevice(
         createDispositivoDto,
         estudianteId,
         );
+    }
+
+    // --- ¡MÉTODO AÑADIDO! ---
+
+    /**
+     * Desregistra un dispositivo usando su token.
+     */
+    async deregisterDevice(token: string) {
+        // Simplemente pasa la llamada al servicio base (Capa 1)
+        return this.dispositivoBaseService.deregisterDevice(token);
     }
 }

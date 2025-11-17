@@ -16,7 +16,7 @@ import { UpdateMatriculaDto } from 'src/matricula/dto/update-matricula.dto';
 import { MatriculaService } from 'src/matricula/matricula.service';
 
 
-@Controller('estudiantes/matriculas')
+@Controller('api/v1/estudiantes/matriculas')
 export class MatriculaController {
     constructor(
         private readonly matriculaService: MatriculaService,

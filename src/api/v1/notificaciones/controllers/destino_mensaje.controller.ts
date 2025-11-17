@@ -9,7 +9,7 @@ import { CreateDestinoMensajeDto } from 'src/destino_mensaje/dto/create-destino_
 import { UpdateDestinoMensajeDto } from 'src/destino_mensaje/dto/update-destino_mensaje.dto';
 
 
-@Controller('notificaciones/destinos')
+@Controller('api/v1/notificaciones/destinos')
 export class DestinoMensajeController {
     constructor(
         private readonly destinoMensajeService: DestinoMensajeService,

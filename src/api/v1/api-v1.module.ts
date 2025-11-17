@@ -13,6 +13,7 @@ import { DespachoMensajeModule } from 'src/despacho_mensaje/despacho_mensaje.mod
 import { LogEntregaModule } from 'src/log_entrega/log_entrega.module';
 import { EstudiantesService } from './estudiantes/estudiantes.service';
 import { NotificacionesService } from './notificaciones/notificaciones.service';
+import { AdminApiModule } from './admins/admins.module';
 
 
 
@@ -30,6 +31,7 @@ import { NotificacionesService } from './notificaciones/notificaciones.service';
     DestinoMensajeModule,
     DespachoMensajeModule,
     LogEntregaModule,
+    AdminApiModule
     ],
     controllers: [],
     providers: [

@@ -8,7 +8,7 @@ import { LogEntregaService } from 'src/log_entrega/log_entrega.service';
 
 // No se importan los DTOs 'create' o 'update' porque no se usarán
 
-@Controller('log-entrega') // Ruta base: /log-entrega
+@Controller('api/v1/notificaciones/log-entrega') // Ruta base: /log-entrega
     export class LogEntregaController {
     constructor(private readonly logEntregaService: LogEntregaService) {}
 

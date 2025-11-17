@@ -38,9 +38,10 @@ export class CreateMensajeDto {
     @IsBoolean()
     publico?: boolean = false;
 
+    // a partir del usuario logueado, por eso no suele ser obligatorio aquí.
     @IsOptional()
-    @IsString()
-    creadoPor?: string;
+    @IsNumber()
+    adminId?: number;
 
     @IsOptional()
     @IsEnum(EstadoMensaje)

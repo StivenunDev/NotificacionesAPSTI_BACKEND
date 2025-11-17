@@ -16,7 +16,7 @@ import { CreateCicloDto } from 'src/ciclo/dto/create-ciclo.dto';
 import { UpdateCicloDto } from 'src/ciclo/dto/update-ciclo.dto';
 
 
-@Controller('estudiantes/ciclos')
+@Controller('api/v1/estudiantes/ciclos')
 export class CicloController {
     constructor(private readonly cicloService: CicloService) {}
 

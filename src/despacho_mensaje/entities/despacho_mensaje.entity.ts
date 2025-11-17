@@ -1,3 +1,4 @@
+import { Admin } from 'src/admin/entities/admin.entity';
 import { LogEntrega } from 'src/log_entrega/entities/log_entrega.entity';
 import { Mensaje } from 'src/mensaje/entities/mensaje.entity';
 import {
@@ -27,8 +28,11 @@ export class DespachoMensaje {
     @Column({ name: 'programado_para', type: 'datetime', nullable: true })
     programadoPara: Date;
 
-    @Column({ name: 'creado_por', length: 150, nullable: true })
-    creadoPor: string;
+
+    @Column({ name: 'admin_id', nullable: true })
+    adminId: number | null;
+
+
 
     @CreateDateColumn({ name: 'creado_en', type: 'datetime' })
     creadoEn: Date;
@@ -57,4 +61,12 @@ export class DespachoMensaje {
 
     @OneToMany(() => LogEntrega, (log) => log.despacho)
     logsEntrega: LogEntrega[];
+
+    @ManyToOne(() => Admin, (admin) => admin.despachos, {
+    nullable: true,
+    onDelete: 'SET NULL',
+    })
+    @JoinColumn({ name: 'admin_id' })
+    admin: Admin;
+
 }

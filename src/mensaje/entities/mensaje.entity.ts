@@ -1,4 +1,5 @@
 import { AdjuntoMensaje } from 'src/adjunto_mensaje/entities/adjunto_mensaje.entity';
+import { Admin } from 'src/admin/entities/admin.entity';
 import { DespachoMensaje } from 'src/despacho_mensaje/entities/despacho_mensaje.entity';
 import { DestinoMensaje } from 'src/destino_mensaje/entities/destino_mensaje.entity';
 import { LogEntrega } from 'src/log_entrega/entities/log_entrega.entity';
@@ -35,8 +36,10 @@ export class Mensaje {
     @Column({ type: 'boolean', default: false })
     publico: boolean;
 
-    @Column({ name: 'creado_por', length: 150, nullable: true })
-    creadoPor: string;
+    @Column({ name: 'admin_id', nullable: true })
+    adminId: number | null;
+
+
 
     @CreateDateColumn({ name: 'creado_en', type: 'datetime' })
     creadoEn: Date;
@@ -68,4 +71,11 @@ export class Mensaje {
 
     @OneToMany(() => LogEntrega, (log) => log.mensaje)
     logsEntrega: LogEntrega[];
+
+    @ManyToOne(() => Admin, (admin) => admin.mensajes, {
+    nullable: true,
+    onDelete: 'SET NULL',
+    })
+    @JoinColumn({ name: 'admin_id' })
+    admin: Admin;
 }

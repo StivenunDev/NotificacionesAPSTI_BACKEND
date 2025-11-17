@@ -10,83 +10,85 @@ import {
     ParseIntPipe,
     HttpCode,
     HttpStatus,
+  UseGuards, // Importante para la seguridad futura
+  Req, // Importante para la seguridad futura
 } from '@nestjs/common';
 import { EstudiantesService } from './estudiantes.service';
+
+// --- DTOs de Capa 1 (Base) ---
 import { CreateEstudianteDto } from 'src/estudiante/dto/create-estudiante.dto';
 import { UpdateEstudianteDto } from 'src/estudiante/dto/update-estudiante.dto';
 import { CreateMatriculaDto } from 'src/matricula/dto/create-matricula.dto';
-// NOTA: El CreateDispositivoDto no se usa aquí por seguridad.
-// Se usará en su propio DispositivoController.
+import { CreateDispositivoDto } from 'src/dispositivo/dto/create-dispositivo.dto';
+import { DeregisterDeviceDto } from 'src/dispositivo/dto/deregister-device.dto';
+
+// Interfaz simulada para autenticación
+// Reemplazar con tu implementación real de AuthGuard
+interface RequestWithUser extends Request {
+    user: {
+        id: number; // El ID del estudiante extraído del token JWT
+    };
+}
 
 @Controller('api/v1/estudiantes')
 export class EstudiantesController {
     constructor(
-        // Inyecta el servicio de Capa 2 (Funcionalidad)
+        // Inyecta el servicio de Capa 2 (Orquestador)
         private readonly estudiantesService: EstudiantesService,
     ) {}
 
-    // --- Métodos CRUD para Estudiantes ---
-
-    @Post()
-    @HttpCode(HttpStatus.CREATED)
-    create(
-        @Body(new ValidationPipe()) createEstudianteDto: CreateEstudianteDto,
-    ) {
-        // Llama al servicio de Capa 2, que a su vez llama al de Capa 1
-        return this.estudiantesService.create(createEstudianteDto);
-    }
-
-    @Get()
-    findAll() {
-        return this.estudiantesService.findAll();
-    }
-
-    @Get(':id')
-    findOne(@Param('id', ParseIntPipe) id: number) {
-        return this.estudiantesService.findOne(id);
-    }
-
-    @Patch(':id')
-    update(
-        @Param('id', ParseIntPipe) id: number,
-        @Body(new ValidationPipe()) updateEstudianteDto: UpdateEstudianteDto,
-    ) {
-        return this.estudiantesService.update(id, updateEstudianteDto);
-    }
-
-    @Delete(':id')
-    @HttpCode(HttpStatus.NO_CONTENT)
-    remove(@Param('id', ParseIntPipe) id: number) {
-        return this.estudiantesService.remove(id);
-    }
-
+    
     // --- Métodos de Orquestación (Funcionalidad) ---
 
     /**
-     * Endpoint para matricular a un estudiante existente.
-     * Llama al método de orquestación en el servicio de Capa 2.
+     * Endpoint para matricular a un estudiante (Admin)
      * Ruta: POST /api/v1/estudiantes/:id/matricula
      */
     @Post(':id/matricula')
     @HttpCode(HttpStatus.CREATED)
+    // @UseGuards(AdminAuthGuard) // <-- Proteger esta ruta
     createMatricula(
         @Param('id', ParseIntPipe) id: number,
         @Body(new ValidationPipe()) createMatriculaDto: CreateMatriculaDto,
     ) {
+        // Llama al servicio orquestador, que valida los IDs
         return this.estudiantesService.createMatricula(id, createMatriculaDto);
     }
 
     /**
-     * NOTA DE ARQUITECTURA:
-     * El registro de dispositivos (registerDevice) NO se coloca aquí.
-     *
-     * ¿Por qué? Por seguridad.
-     *
-     * Este controlador es para un ADMIN (que puede ver /:id/).
-     * El registro de dispositivos lo hará el ESTUDIANTE desde la app.
-     *
-     * Por lo tanto, crearás un 'DispositivoController' (ej: en 'api/v1/dispositivos')
-     * que esté protegido por AUTENTICACIÓN. Ese controlador obtendrá el 'estudianteId'
-     * del token JWT (del usuario logueado), no de un parámetro ':id' en la URL.
+     * Endpoint para que un ESTUDIANTE (logueado) registre su dispositivo
+     * Ruta: POST /api/v1/estudiantes/registrar-dispositivo
      */
+    @Post('registrar-dispositivo')
+    @HttpCode(HttpStatus.OK)
+    // @UseGuards(JwtAuthGuard) // <-- ¡PROTEGER ESTA RUTA!
+    registerDevice(
+        // @Req() req: RequestWithUser, // <-- Descomentar con Auth
+        @Body(new ValidationPipe()) createDispositivoDto: CreateDispositivoDto,
+    ) {
+        // --- LÍNEA DE PRUEBA (BORRAR DESPUÉS) ---
+        const estudianteId_temporal = 1;
+        // --- FIN LÍNEA DE PRUEBA ---
+
+        // const estudianteId = req.user.id; // <-- Usar esto con Auth
+        return this.estudiantesService.registerDevice(
+        estudianteId_temporal,
+        createDispositivoDto,
+        );
+    }
+
+    /**
+     * Endpoint para que un ESTUDIANTE (logueado) desregistre su dispositivo
+     * Ruta: POST /api/v1/estudiantes/desregistrar-dispositivo
+     */
+    @Post('desregistrar-dispositivo')
+    @HttpCode(HttpStatus.OK)
+    // @UseGuards(JwtAuthGuard) // <-- Proteger esta ruta
+    deregisterDevice(
+        @Body(new ValidationPipe()) deregisterDeviceDto: DeregisterDeviceDto,
+    ) {
+        return this.estudiantesService.deregisterDevice(
+        deregisterDeviceDto.token,
+        );
+    }
 }

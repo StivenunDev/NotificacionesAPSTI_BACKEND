@@ -12,7 +12,6 @@ import {
     MaxLength,
 } from 'class-validator';
 
-// Es buena práctica definir los canales permitidos
 export enum CanalEnum {
     PUSH = 'push',
     IN_APP = 'in-app',
@@ -20,8 +19,7 @@ export enum CanalEnum {
 }
 
 export class CreateNotificationDto {
-    // --- 1. Sección de 'Mensaje' (El Contenido) ---
-
+    // --- 1. Sección de 'Mensaje' ---
     @IsString()
     @IsNotEmpty()
     @MaxLength(255)
@@ -40,27 +38,27 @@ export class CreateNotificationDto {
     @IsNumber({}, { each: true })
     adjuntoIds?: number[];
 
-    // --- 2. Sección de 'Despacho' (La Logística) ---
-
+    // --- 2. Sección de 'Despacho' ---
     @IsArray()
     @ArrayNotEmpty()
     @IsEnum(CanalEnum, { each: true })
-    canales: string[]; // Tu entidad usa 'string[]', así que esto es correcto
+    canales: string[];
 
     @IsOptional()
     @IsDateString()
-    programadoPara?: Date; // Si es nulo, se envía AHORA
+    programadoPara?: Date;
 
+
+    // Añadimos 'adminId' (opcional por ahora, luego vendrá del token)
     @IsOptional()
-    @IsString()
-    creadoPor?: string; // En un futuro, esto vendría del usuario autenticado
+    @IsNumber()
+    adminId?: number;
 
-    // --- 3. Sección de 'Destino' (La Segmentación) ---
-
+    // --- 3. Sección de 'Destino' ---
     @IsBoolean()
     enviarATodos: boolean;
 
-    @ValidateIf((o) => o.enviarATodos === false) // Solo validar si NO es para todos
+    @ValidateIf((o) => o.enviarATodos === false)
     @IsOptional()
     @IsArray()
     @IsNumber({}, { each: true })

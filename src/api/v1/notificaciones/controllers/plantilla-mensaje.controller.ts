@@ -16,7 +16,7 @@ import { UpdatePlantillaMensajeDto } from 'src/plantilla_mensaje/dto/update-plan
 import { PlantillaMensajeService } from 'src/plantilla_mensaje/plantilla_mensaje.service';
 
 
-@Controller('notificaciones/plantillas')
+@Controller('api/v1/notificaciones/plantillas')
 export class PlantillaMensajeController {
     constructor(
         private readonly plantillaMensajeService: PlantillaMensajeService,
