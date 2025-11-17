@@ -20,7 +20,7 @@ import { UpdateEstudianteDto } from 'src/estudiante/dto/update-estudiante.dto';
 // ✅ DTOs desde la capa de dominio (recursos)
 
 
-@Controller('api/v1/estudiante')
+@Controller('api/v1/estudiantes')
 export class EstudianteController {
     constructor(
         private readonly estudiantesService: EstudiantesService,

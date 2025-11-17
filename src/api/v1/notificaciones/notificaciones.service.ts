@@ -14,6 +14,10 @@ import { DespachoMensaje } from 'src/despacho_mensaje/entities/despacho_mensaje.
 import { DestinoMensaje } from 'src/destino_mensaje/entities/destino_mensaje.entity';
 import { AdjuntoMensaje } from 'src/adjunto_mensaje/entities/adjunto_mensaje.entity';
 
+import { FirebaseService } from 'src/common/firebase/firebase.service';
+import { DispositivoService } from 'src/dispositivo/dispositivo.service'; // <--- Importamos el Servicio, no la Entidad
+
+
 @Injectable()
 export class NotificacionesService {
     private readonly logger = new Logger(NotificacionesService.name);
@@ -25,6 +29,8 @@ export class NotificacionesService {
         private readonly adjuntoService: AdjuntoMensajeService,
         private readonly despachoService: DespachoMensajeService,
         private readonly destinoService: DestinoMensajeService,
+        private readonly firebaseService: FirebaseService,
+        private readonly dispositivoService: DispositivoService,
     ) {}
 
     async createNotification(createDto: CreateNotificationDto) {
@@ -41,7 +47,13 @@ export class NotificacionesService {
 
         // --- VALOR POR DEFECTO TEMPORAL ---
         // Si no viene adminId (porque aún no tenemos Auth), usamos 1.
-        const adminId = createDto.adminId ?? 1;
+        // const adminId = createDto.adminId ?? 1 ;
+
+        const adminId = createDto.adminId ;
+        if (!adminId) {
+        // Opcional: Lanzas un error si se te olvida enviarlo en Postman
+        throw new InternalServerErrorException('Se requiere un adminId para enviar la notificación');
+        }
 
         const queryRunner = this.dataSource.createQueryRunner();
         await queryRunner.connect();
@@ -134,6 +146,69 @@ export class NotificacionesService {
         );
         } finally {
         await queryRunner.release();
+        }
+    }
+
+        /**
+     * Método privado para ejecutar el envío a Firebase FCM.
+     * Ahora delega la búsqueda de tokens a quien corresponde.
+     */
+    private async enviarA_FCM(mensaje: Mensaje, destinatariosIds: number[]) {
+        this.logger.log(`Iniciando proceso de envío FCM para mensaje ${mensaje.id}...`);
+
+        // 1. Pedir los tokens al experto (DispositivoService)
+const tokens = await this.dispositivoService.findActiveTokensByStudentIds(destinatariosIds);
+
+        if (tokens.length === 0) {
+            this.logger.warn('No se encontraron dispositivos activos para los destinatarios seleccionados.');
+            return;
+        }
+
+        // --- CAMBIO AQUÍ: Recargar mensaje para obtener adjuntos ---
+        // Usamos mensajeService.findOne porque ya trae la relación 'adjuntos'
+        const mensajeCompleto = await this.mensajeService.findOne(mensaje.id);
+        
+        let cuerpoNotificacion = mensajeCompleto.cuerpo;
+
+        // Si tiene adjuntos, agregamos sus nombres al final del cuerpo
+        if (mensajeCompleto.adjuntos && mensajeCompleto.adjuntos.length > 0) {
+            const listaNombres = mensajeCompleto.adjuntos
+                .map((a) => a.nombreOriginal)
+                .join(', ');
+            
+            // Agregamos un salto de línea y el texto (puedes usar emojis para resaltar)
+            cuerpoNotificacion += `\n\n📎 Adjuntos: ${listaNombres}`;
+        }
+
+        this.logger.log(`Se encontraron ${tokens.length} tokens para envío.`);
+
+        // 2. Construir el Payload (El mensaje que llega al celular)
+        const payload = {
+            notification: {
+                title: mensajeCompleto.titulo,
+                body: cuerpoNotificacion,
+            },
+            data: {
+                mensajeId: mensaje.id.toString(),
+                tipo: 'informativo', // Puedes agregar metadatos extra
+            }
+        };
+
+        // 3. Enviar usando el servicio de infraestructura (FirebaseService)
+        try {
+            const respuesta = await this.firebaseService.getMessaging().sendEachForMulticast({
+                tokens: tokens,
+                notification: payload.notification,
+                data: payload.data,
+            });
+
+            this.logger.log(`Resultado FCM: ${respuesta.successCount} enviados, ${respuesta.failureCount} fallidos.`);
+            
+            // (Opcional: Aquí podrías iterar 'respuesta.responses' para ver cuáles tokens fallaron
+            // y llamar a dispositivoService.deregisterDevice(token) si el error es "NotRegistered")
+
+        } catch (error) {
+            this.logger.error('Error crítico enviando a FCM:', error);
         }
     }
 }

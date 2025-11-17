@@ -7,6 +7,7 @@ import {
     IsOptional,
     IsBoolean,
     MaxLength,
+    IsUrl,
 } from 'class-validator';
 
 // Definimos los roles posibles (deben coincidir con tu BD y Entidad)
@@ -35,6 +36,12 @@ export class CreateAdminDto {
     @IsNotEmpty()
     @MinLength(8, { message: 'La contraseña debe tener al menos 8 caracteres' })
     password: string;
+
+    @IsOptional()
+    @IsString()
+    // Esto { require_tld: false} permite subir archivos ya que localhost NO tiene un dominio de nivel superior (TLD) como .com, .net, .pe.
+    @IsUrl({ require_tld: false}, { message: 'La fotoUrl debe ser una dirección URL válida' })
+    fotoUrl?: string;
 
     @IsEnum(AdminRol)
     @IsOptional()

@@ -117,4 +117,26 @@ export class DispositivoService {
     await this.dispositivoRepository.remove(dispositivo);
     return { message: `Dispositivo con ID ${id} eliminado` };
   }
+
+
+  /**
+   * Busca los tokens FCM activos de una lista de estudiantes.
+   * Útil para envío masivo de notificaciones.
+   */
+  async findActiveTokensByStudentIds(estudianteIds: number[]): Promise<string[]> {
+    if (!estudianteIds || estudianteIds.length === 0) {
+      return [];
+    }
+
+    // Usamos createQueryBuilder para ser más eficientes y solo traer el campo 'token'
+    const dispositivos = await this.dispositivoRepository
+      .createQueryBuilder('d')
+      .select('d.token') // Solo nos interesa el token, no el objeto entero
+      .where('d.estudianteId IN (:...ids)', { ids: estudianteIds })
+      .andWhere('d.activo = :activo', { activo: true })
+      .getMany();
+
+    // Mapeamos para devolver un array de strings simple: ['token1', 'token2']
+    return dispositivos.map((d) => d.token);
+  }
 }

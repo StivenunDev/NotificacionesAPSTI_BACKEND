@@ -3,6 +3,12 @@
 /node_modules
 /build
 
+# Ignorar subidas
+/uploads
+
+#Seguridad
+firebase-adminsdk.json
+
 # Logs
 logs
 *.log

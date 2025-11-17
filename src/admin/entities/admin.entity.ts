@@ -26,6 +26,9 @@ export class Admin {
     @Exclude() // Ocultar contraseña en respuestas
     password: string;
 
+    @Column({ name: 'foto_url', type: 'text', nullable: true })
+    fotoUrl: string | null;
+
     @Column({
         type: 'enum',
         enum: AdminRol,

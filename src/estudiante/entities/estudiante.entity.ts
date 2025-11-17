@@ -34,6 +34,9 @@ export class Estudiante {
     @Exclude() // <-- 2. ¡MUY IMPORTANTE!
     password: string | null;
 
+    @Column({ name: 'foto_url', type: 'text', nullable: true })
+    fotoUrl: string | null;
+
     @Column({ type: 'boolean', default: true })
     activo: boolean;
 

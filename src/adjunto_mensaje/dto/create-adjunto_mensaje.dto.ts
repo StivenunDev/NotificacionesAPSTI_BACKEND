@@ -17,7 +17,8 @@ export class CreateAdjuntoMensajeDto {
     nombreOriginal: string;
 
     @IsString()
-    @IsUrl() // Asegurarnos que sea una URL válida
+    // Esto { require_tld: false} permite subir archivos ya que localhost NO tiene un dominio de nivel superior (TLD) como .com, .net, .pe.
+    @IsUrl({require_tld: false}, { message: 'La fotoUrl debe ser una dirección URL válida' }) // Asegurarnos que sea una URL válida
     @IsNotEmpty()
     url: string;
 
