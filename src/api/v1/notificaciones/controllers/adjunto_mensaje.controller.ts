@@ -32,17 +32,11 @@ export class AdjuntoMensajeController {
 //    * El servicio 'AdjuntoMensajeService.create' debe ser llamado
 //    * por un 'FileUploadService' que primero suba el archivo a S3/GCS.
 //    */
-//     @Post()
-//     create() {
-//         throw new NotImplementedException(
-//         'La creación de adjuntos debe ser implementada con subida de archivos (multipart/form-data)',
-//         );
-//     }
 
-//     @Post()
-//     async create(@Body() createAdjuntoMensajeDto: CreateAdjuntoMensajeDto) {
-//         return await this.adjuntoMensajeService.create(createAdjuntoMensajeDto);
-//     }
+    @Post()
+    async create(@Body() createAdjuntoMensajeDto: CreateAdjuntoMensajeDto) {
+        return await this.adjuntoMensajeService.create(createAdjuntoMensajeDto);
+    }
 
     @Get()
     async findAll() {

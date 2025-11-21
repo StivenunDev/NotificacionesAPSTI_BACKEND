@@ -23,7 +23,6 @@ export class AdjuntoMensajeService {
     createDto: CreateAdjuntoMensajeDto,
   ): Promise<AdjuntoMensaje> {
     
-    // --- ESTA ES LA CORRECCIÓN ---
     // Creamos el objeto 'adjunto' manualmente para asegurar
     // que los tipos coincidan perfectamente.
     const adjunto = this.adjuntoRepository.create({
@@ -35,7 +34,7 @@ export class AdjuntoMensajeService {
       tamanoBytes: String(createDto.tamanoBytes ?? 0), 
       metadata: createDto.metadata ?? null, // Asignamos 'null' si es 'undefined'
     });
-    // --- FIN DE LA CORRECCIÓN ---
+
 
     // 'adjunto' es ahora un objeto 'AdjuntoMensaje', por lo que '.save()'
     // devolverá 'Promise<AdjuntoMensaje>' y el Error 2 desaparece.

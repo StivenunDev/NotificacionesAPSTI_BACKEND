@@ -8,6 +8,8 @@ import {
     IsNotEmpty,
     MaxLength,
     IsObject,
+    IsUrl,
+    Min
 } from 'class-validator';
 
 export enum EstadoMensaje {
@@ -41,9 +43,26 @@ export class CreateMensajeDto {
     // a partir del usuario logueado, por eso no suele ser obligatorio aquí.
     @IsOptional()
     @IsNumber()
+    @Min(1, { message: 'El adminId debe ser un ID válido (mayor a 0)' })
     adminId?: number;
 
     @IsOptional()
     @IsEnum(EstadoMensaje)
     estado?: EstadoMensaje = EstadoMensaje.BORRADOR;
+
+
+    @IsOptional()
+    @IsArray()
+    @IsString({ each: true }) // Valida que cada item sea un string
+    estudiantesIds?: string[];
+
+    @IsOptional()
+    @IsArray()
+    @IsUrl({ 
+    require_tld: false, // Permite IPs (192.168...) y 'localhost'
+    require_protocol: true, // Exige http:// o https://
+    allow_underscores: true 
+}, { each: true })
+
+    adjuntos?: string[];
 }

@@ -135,6 +135,41 @@ export class NotificacionesService {
 
         await queryRunner.commitTransaction();
         this.logger.log(`Notificación ${mensajeGuardado.id} creada exitosamente.`);
+
+        // Paso 1: Determinar los IDs de los estudiantes destinatarios
+        let estudiantesIds: number[] = [];
+
+        if (createDto.enviarATodos) {
+            // Si es a todos, buscamos todos los estudiantes activos que tengan consentimiento push
+            // Necesitarás inyectar el Repositorio de Estudiantes o usar un servicio para esto
+            // Ejemplo conceptual:
+            // estudiantesIds = await this.estudianteService.findAllActiveIds();
+            this.logger.warn('El envío a TODOS requiere implementar la búsqueda de todos los IDs.');
+        } else {
+            // Si es por filtros (Carrera/Ciclo) o por selección manual
+            if (createDto.estudiantesIds && createDto.estudiantesIds.length > 0) {
+                // Caso A: La App envió IDs específicos
+                estudiantesIds = createDto.estudiantesIds.map(Number);
+            } else {
+                // Caso B: La App envió filtros (Carrera/Ciclo)
+                // Tienes que buscar qué estudiantes pertenecen a esas carreras/ciclos
+                // usando el servicio de Matriculas o Estudiantes.
+                // estudiantesIds = await this.estudianteService.findIdsByFilters(createDto.carreraIds, createDto.cicloIds);
+                this.logger.warn('El envío por FILTROS requiere buscar los IDs en la tabla Matrículas.');
+            }
+        }
+
+        // Paso 2: Llamar a la función de envío si hay destinatarios
+        if (estudiantesIds.length > 0) {
+            // Ejecutamos el envío de forma asíncrona (sin await) para responder rápido a la App
+            // O con await si quieres que la App espere a que Firebase confirme
+            this.enviarA_FCM(mensajeGuardado, estudiantesIds); 
+        } else {
+            this.logger.log('No se detectaron destinatarios para envío Push inmediato.');
+        }
+
+
+
         return mensajeGuardado;
 
         } catch (err) {

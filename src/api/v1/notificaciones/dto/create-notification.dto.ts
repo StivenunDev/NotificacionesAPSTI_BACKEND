@@ -69,4 +69,9 @@ export class CreateNotificationDto {
     @IsArray()
     @IsNumber({}, { each: true })
     cicloIds?: number[];
+
+    @IsArray()
+    @IsOptional()
+    @IsNumber({}, { each: true }) // O IsString si tu App los manda como strings
+    estudiantesIds?: number[];
 }

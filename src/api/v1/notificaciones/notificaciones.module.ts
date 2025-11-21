@@ -18,6 +18,7 @@ import { AdjuntoMensajeController } from './controllers/adjunto_mensaje.controll
 import { DestinoMensajeController } from './controllers/destino_mensaje.controller';
 import { DespachoMensajeController } from './controllers/despacho_mensaje.controller';
 import { LogEntregaController } from './controllers/log_entrega.controller';
+import { DispositivoModule } from 'src/dispositivo/dispositivo.module';
 
 @Module({
     imports: [
@@ -30,6 +31,7 @@ import { LogEntregaController } from './controllers/log_entrega.controller';
         DestinoMensajeModule,
         DespachoMensajeModule,
         LogEntregaModule,
+        DispositivoModule,
     ],
     controllers: [
         // El controlador principal de orquestación

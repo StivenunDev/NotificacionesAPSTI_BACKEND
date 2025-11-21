@@ -42,7 +42,9 @@ export class EstudianteService {
 
   findAll(): Promise<Estudiante[]> {
     // Por defecto, no cargamos relaciones pesadas al listar todo
-    return this.estudianteRepository.find();
+    return this.estudianteRepository.find({
+      relations: ['matriculas', 'matriculas.carrera', 'matriculas.ciclo'],
+    });
   }
 
   async findOne(id: number): Promise<Estudiante> {
